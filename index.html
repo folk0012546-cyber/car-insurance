@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ประกันรถ">
+<title>คุมประกันรถ & พ.ร.บ.</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- หน้าเข้าสู่ระบบ -->
+<section id="login" class="login" hidden>
+  <div class="logo"><img src="icons/icon-192.png" alt=""></div>
+  <h1>คุมประกันรถ<br>&amp; พ.ร.บ.</h1>
+  <p>เตือนก่อนหมดอายุ 30 / 15 / 3 วัน<br>ข้อมูลซิงก์ทุกเครื่องด้วยบัญชี Google</p>
+  <button class="pri big" id="loginBtn">เข้าสู่ระบบด้วย Google</button>
+  <p class="note" id="loginErr"></p>
+</section>
+
+<!-- แอปหลัก -->
+<main id="app" hidden>
+  <header class="hdr">
+    <div>
+      <h1>ประกันรถ &amp; พ.ร.บ.</h1>
+      <div class="note" id="today"></div>
+    </div>
+    <button class="icon" id="menuBtn" aria-label="ตั้งค่า">⋯</button>
+  </header>
+
+  <div class="banner" id="ntfBanner" hidden>
+    <span id="ntfText">เปิดการแจ้งเตือนเพื่อให้แอปเด้งเตือนก่อนประกันหมด</span>
+    <button class="pri" id="ntfBtn">เปิดแจ้งเตือน</button>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>ต้องดำเนินการ</h2>
+  <div id="queue" class="list"></div>
+
+  <h2>ทั้งหมด</h2>
+  <div class="bar">
+    <input id="q" type="search" placeholder="ค้นหา ทะเบียน / รุ่น / บริษัท / เลขกรมธรรม์">
+    <select id="fType"><option value="">ทุกประเภท</option><option value="cmi">พ.ร.บ.</option><option value="ins">ประกันภาคสมัครใจ</option></select>
+  </div>
+  <div id="all" class="list"></div>
+  <div class="pad"></div>
+</main>
+
+<button class="fab" id="addBtn" hidden aria-label="เพิ่มกรมธรรม์">+</button>
+
+<!-- ฟอร์ม -->
+<dialog id="dlg"><form id="frm" class="sheet">
+  <h2 id="dlgTitle">เพิ่มกรมธรรม์</h2>
+  <div class="grid">
+    <label>ทะเบียนรถ *<input name="plate" required autocomplete="off"></label>
+    <label>จังหวัด<input name="prov" autocomplete="off"></label>
+    <label>ยี่ห้อ / รุ่น<input name="car" autocomplete="off"></label>
+    <label>ผู้เอาประกัน / ลูกค้า<input name="owner" autocomplete="off"></label>
+    <label>ประเภท *<select name="type" required><option>พ.ร.บ.</option><option>ประกันชั้น 1</option><option>ประกันชั้น 2+</option><option>ประกันชั้น 2</option><option>ประกันชั้น 3+</option><option>ประกันชั้น 3</option></select></label>
+    <label>บริษัทประกัน<input name="insurer" list="insList" autocomplete="off"></label>
+    <label>เลขกรมธรรม์<input name="no" autocomplete="off"></label>
+    <label>เบี้ย (บาท)<input name="premium" type="number" step="0.01" min="0" inputmode="decimal"></label>
+    <label>วันเริ่มคุ้มครอง<input name="start" type="date"></label>
+    <label>วันสิ้นสุด *<input name="end" type="date" required></label>
+    <label class="full">หมายเหตุ<input name="note" autocomplete="off"></label>
+  </div>
+  <datalist id="insList"><option>วิริยะประกันภัย</option><option>กรุงเทพประกันภัย</option><option>ทิพยประกันภัย</option><option>ธนชาตประกันภัย</option><option>เมืองไทยประกันภัย</option><option>ไทยวิวัฒน์ประกันภัย</option><option>อาคเนย์ประกันภัย</option><option>แอกซ่าประกันภัย</option><option>ชับบ์สามัคคีประกันภัย</option><option>คุ้มภัยโตเกียวมารีน</option><option>LMG ประกันภัย</option><option>อลิอันซ์ อยุธยา</option></datalist>
+  <div class="btns"><button type="button" id="delBtn" class="danger" hidden>ลบ</button><span></span><button type="button" id="cancel">ยกเลิก</button><button class="pri" type="submit">บันทึก</button></div>
+</form></dialog>
+
+<!-- ยืนยัน -->
+<dialog id="cfm"><div class="sheet"><p id="cfmMsg"></p><div class="btns"><span></span><button id="cfmNo">ยกเลิก</button><button class="pri" id="cfmYes">ยืนยัน</button></div></div></dialog>
+
+<!-- เมนูตั้งค่า -->
+<dialog id="menu"><div class="sheet">
+  <h2>ตั้งค่า</h2>
+  <p class="note" id="who"></p>
+  <div class="col">
+    <button id="testNtf">ทดสอบแจ้งเตือนบนเครื่องนี้</button>
+    <button id="reNtf">ลงทะเบียนรับแจ้งเตือนใหม่</button>
+    <label class="btn">นำเข้า CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
+    <button id="csvOut">ส่งออก CSV</button>
+    <button id="logout" class="danger">ออกจากระบบ</button>
+    <button id="menuClose">ปิด</button>
+  </div>
+  <p class="note">แจ้งเตือนส่งทุกเช้าประมาณ 08:30 น. เมื่อเหลือ 30 / 15 / 3 วัน และวันที่หมด<br>เวอร์ชัน 1.0</p>
+</div></dialog>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
